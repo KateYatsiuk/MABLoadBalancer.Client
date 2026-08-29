@@ -105,18 +105,15 @@ export function AlgorithmComparisonTable({ data }: Props) {
                     </div>
                   </td>
 
-                  {/* Latency */}
                   <td className={clsx('px-4 py-3 font-mono', isBest ? 'text-amber-600 font-semibold' : 'text-gray-700')}>
                     {fmt(s.averageLatency)} ms
                   </td>
                   <td className="px-4 py-3 text-gray-700 font-mono">{fmt(s.minLatency)} ms</td>
                   <td className="px-4 py-3 text-gray-700 font-mono">{fmt(s.maxLatency)} ms</td>
 
-                  {/* Reward */}
                   <td className="px-4 py-3 text-blue-600 font-mono">{fmt(s.totalReward, 3)}</td>
                   <td className="px-4 py-3 text-blue-500 font-mono">{fmt(s.averageReward, 4)}</td>
 
-                  {/* Workers */}
                   <td className="px-4 py-3 text-gray-500 font-mono">
                     {Object.keys(s.workerStatistics).length}
                   </td>
