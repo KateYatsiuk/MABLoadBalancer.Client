@@ -54,7 +54,7 @@ export function SummaryCards({ aggregate, comparison, lastRefreshed }: Props) {
         sub={comparison ? new Date(comparison.comparisonTime).toLocaleTimeString() : undefined}
       />
       <StatCard
-        label="Воркери"
+        label="Вузли"
         value={`${healthyWorkers} / ${totalWorkers}`}
         sub="справних / всього"
         accent={

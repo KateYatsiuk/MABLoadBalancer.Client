@@ -112,7 +112,7 @@ export function Dashboard() {
         {workers.data && workers.data.length > 0 && (
           <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-200">
-              <h2 className="text-sm font-semibold text-gray-900">Вузли воркерів</h2>
+              <h2 className="text-sm font-semibold text-gray-900">Стан вузлів</h2>
               <p className="text-xs text-gray-500 mt-0.5">
                 Актуальний стан з /api/loadbalancer/workers
               </p>

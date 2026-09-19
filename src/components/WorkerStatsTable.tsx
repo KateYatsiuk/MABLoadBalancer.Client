@@ -30,7 +30,7 @@ export function WorkerStatsTable({ data }: Props) {
   }, [algoKeys.join(',')]);
 
   return (
-    <Card title="Статистика воркерів" subtitle="Продуктивність воркерів для вибраного алгоритму">
+    <Card title="Статистика вузлів" subtitle="Продуктивність вузлів для вибраного алгоритму">
       {/* Tab bar */}
       <div className="flex flex-wrap gap-1 mb-4 -mt-1">
         {algoKeys.map((k) => (
@@ -52,7 +52,7 @@ export function WorkerStatsTable({ data }: Props) {
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50">
               {[
-                'Воркер',
+                'Вузол',
                 'Статус',
                 'Запити',
                 'Успішних',
@@ -75,7 +75,7 @@ export function WorkerStatsTable({ data }: Props) {
             {workerStats.length === 0 ? (
               <tr>
                 <td colSpan={9} className="px-4 py-8 text-center text-gray-400 text-sm">
-                  Дані воркерів для цього алгоритму відсутні.
+                  Дані вузлів для цього алгоритму відсутні.
                 </td>
               </tr>
             ) : (

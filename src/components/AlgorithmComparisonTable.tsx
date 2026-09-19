@@ -37,7 +37,7 @@ export function AlgorithmComparisonTable({ data }: Props) {
                 'Макс. затримка',
                 'Заг. винагорода',
                 'Сер. винагорода',
-                'Воркери',
+                'Вузли',
               ].map((h) => (
                 <th
                   key={h}
