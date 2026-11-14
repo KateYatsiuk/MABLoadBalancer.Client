@@ -14,7 +14,7 @@ function fmt(n: number, digits = 2) {
 
 export function AlgorithmComparisonTable({ data }: Props) {
   const entries = Object.entries(data.algorithmStats).sort(
-    (a, b) => a[1].averageLatency - b[1].averageLatency,
+    (a, b) => b[1].qualityScore - a[1].qualityScore,
   );
 
   return (
@@ -32,6 +32,7 @@ export function AlgorithmComparisonTable({ data }: Props) {
                 'Успішних',
                 'Невдалих',
                 'Успішність',
+                'Якість',
                 'Сер. затримка',
                 'Мін. затримка',
                 'Макс. затримка',
@@ -103,6 +104,10 @@ export function AlgorithmComparisonTable({ data }: Props) {
                         {fmt(s.successRate, 1)}%
                       </span>
                     </div>
+                  </td>
+
+                  <td className={clsx('px-4 py-3 font-mono', isBest ? 'text-amber-600 font-semibold' : 'text-gray-700')}>
+                    {fmt(s.qualityScore, 3)}
                   </td>
 
                   <td className={clsx('px-4 py-3 font-mono', isBest ? 'text-amber-600 font-semibold' : 'text-gray-700')}>

@@ -26,6 +26,8 @@ export interface LoadBalancerStats {
   workerStatistics: Record<string, WorkerStats>;
   /** Computed server-side: successfulRequests / totalRequests * 100 */
   successRate: number;
+  /** Evaluation metric: success rate multiplied by inverse latency */
+  qualityScore: number;
   uptime: string;
 }
 
@@ -33,6 +35,7 @@ export interface ComparisonStats {
   algorithmStats: Record<string, LoadBalancerStats>;
   bestAlgorithm: string;
   bestAverageLatency: number;
+  bestQualityScore: number;
   comparisonTime: string;
 }
 
