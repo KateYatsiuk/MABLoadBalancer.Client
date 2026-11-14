@@ -107,3 +107,19 @@ export interface AlgorithmChartEntry {
   totalRequests: number;
   isBest: boolean;
 }
+
+
+export interface WorkerScenarioSettings {
+  enabled: boolean;
+  startRequest: number;
+  endRequest: number;
+  minDelay: number;
+  maxDelay: number;
+  errorRate: number;
+}
+
+export interface WorkerScenarioStatus {
+  settings: WorkerScenarioSettings;
+  riskyRequestCount: number;
+  phase: string;
+}

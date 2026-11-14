@@ -1,13 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   useCompareStrategies,
   useExecuteBatch,
   useResetStats,
+  useResetScenario,
   useHealthCheck,
+  useWorkerScenario,
+  useUpdateWorkerScenario,
 } from '../hooks/useApi';
 import { Spinner } from './ui/Spinner';
 import { Card } from './ui/Card';
-import { WorkerMode } from '../types/models';
+import { WorkerMode, type WorkerScenarioSettings } from '../types/models';
+
+const phaseLabels: Record<string, string> = {
+  Disabled: 'Вимкнено',
+  Normal: 'Звичайний режим',
+  Degraded: 'Деградація',
+  Recovered: 'Відновлено',
+};
 
 interface Props {
   strategies: string[];
@@ -21,11 +31,26 @@ export function ControlPanel({ strategies, autoRefresh, onAutoRefreshChange }: P
   const [batchResult, setBatchResult] = useState<string | null>(null);
   const [requestCount, setRequestCount] = useState(100);
   const [workerMode, setWorkerMode] = useState<WorkerMode>(WorkerMode.Simple);
+  const [scenarioSettings, setScenarioSettings] = useState<WorkerScenarioSettings>({
+    enabled: false,
+    startRequest: 101,
+    endRequest: 200,
+    minDelay: 800,
+    maxDelay: 1000,
+    errorRate: 0.3,
+  });
 
   const compare = useCompareStrategies();
   const batch = useExecuteBatch();
   const reset = useResetStats();
+  const resetScenario = useResetScenario();
   const healthChk = useHealthCheck();
+  const scenario = useWorkerScenario();
+  const updateScenario = useUpdateWorkerScenario();
+
+  useEffect(() => {
+    if (scenario.data) setScenarioSettings(scenario.data.settings);
+  }, [scenario.data]);
 
   async function handleCompare() {
     await compare.mutateAsync({ requestsPerStrategy: requestCount, concurrency, mode: workerMode });
@@ -44,7 +69,13 @@ export function ControlPanel({ strategies, autoRefresh, onAutoRefreshChange }: P
     setBatchResult(null);
   }
 
-  const busy = compare.isPending || batch.isPending || reset.isPending || healthChk.isPending;
+  const busy =
+    compare.isPending ||
+    batch.isPending ||
+    reset.isPending ||
+    resetScenario.isPending ||
+    healthChk.isPending ||
+    updateScenario.isPending;
 
   return (
     <Card title="Панель керування" subtitle="Запускайте експерименти та керуйте балансувальником">
@@ -150,6 +181,90 @@ export function ControlPanel({ strategies, autoRefresh, onAutoRefreshChange }: P
             {healthChk.isPending ? <Spinner size="sm" /> : null}
             {healthChk.isPending ? 'Перевіряється…' : '♥ Перевірка стану'}
           </button>
+          <button
+            onClick={() => {
+              if (!window.confirm('Скинути сценарій деградації вузлів-обробників?')) return;
+              resetScenario.mutate();
+            }}
+            disabled={busy}
+            className="w-full flex items-center justify-center gap-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 disabled:opacity-50 px-4 py-2 text-sm font-medium text-amber-700 transition-colors"
+          >
+            {resetScenario.isPending ? <Spinner size="sm" /> : null}
+            {resetScenario.isPending ? 'Скидається…' : '↺ Скинути сценарій деградації'}
+          </button>
+          {resetScenario.isSuccess && (
+            <p className="text-xs text-green-600">Сценарій деградації скинуто.</p>
+          )}
+          {resetScenario.isError && (
+            <p className="text-xs text-red-400">{(resetScenario.error as Error).message}</p>
+          )}
+          <div className="border-t border-gray-200 pt-3 space-y-2">
+            <h4 className="text-xs font-semibold text-gray-700">Сценарій деградації fast-вузла</h4>
+            <p className="text-xs text-gray-500">
+              Фаза: <span className="font-medium text-gray-700">
+                {phaseLabels[scenario.data?.phase ?? ''] ?? 'Завантаження…'}
+              </span>
+              {' · '}запитів: {scenario.data?.riskyRequestCount ?? 0}
+            </p>
+            <label className="flex items-center gap-2 text-xs text-gray-600">
+              <input
+                type="checkbox"
+                checked={scenarioSettings.enabled}
+                onChange={(e) => setScenarioSettings({ ...scenarioSettings, enabled: e.target.checked })}
+              />
+              Увімкнути деградацію
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                ['startRequest', 'Початок', 1],
+                ['endRequest', 'Кінець', 1],
+                ['minDelay', 'Мін. мс', 0],
+                ['maxDelay', 'Макс. мс', 1],
+              ] as const).map(([key, label, min]) => (
+                <label key={key} className="text-xs text-gray-500">
+                  {label}
+                  <input
+                    type="number"
+                    min={min}
+                    value={scenarioSettings[key]}
+                    onChange={(e) => setScenarioSettings({
+                      ...scenarioSettings,
+                      [key]: Number(e.target.value),
+                    })}
+                    className="mt-1 w-full rounded-lg bg-white border border-gray-300 px-2 py-1.5 text-sm text-gray-900"
+                  />
+                </label>
+              ))}
+            </div>
+            <label className="block text-xs text-gray-500">
+              Імовірність помилки: {(scenarioSettings.errorRate * 100).toFixed(0)}%
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={scenarioSettings.errorRate}
+                onChange={(e) => setScenarioSettings({
+                  ...scenarioSettings,
+                  errorRate: Number(e.target.value),
+                })}
+                className="mt-1 w-full"
+              />
+            </label>
+            <button
+              onClick={() => updateScenario.mutate(scenarioSettings)}
+              disabled={busy}
+              className="w-full rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-50 px-4 py-2 text-sm font-medium text-white transition-colors"
+            >
+              {updateScenario.isPending ? 'Зберігається…' : 'Застосувати параметри'}
+            </button>
+            {updateScenario.isSuccess && (
+              <p className="text-xs text-green-600">Параметри застосовано.</p>
+            )}
+            {updateScenario.isError && (
+              <p className="text-xs text-red-400">{(updateScenario.error as Error).message}</p>
+            )}
+          </div>
           <button
             onClick={handleReset}
             disabled={busy}

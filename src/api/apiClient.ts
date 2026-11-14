@@ -7,6 +7,8 @@ import {
   type AggregateStats,
   type RequestResult,
   WorkerMode,
+  type WorkerScenarioSettings,
+  type WorkerScenarioStatus,
 } from '../types/models';
 
 const BASE_URL = 'http://localhost:5050/api';
@@ -58,6 +60,15 @@ export const api = {
 
     reset: () =>
       http.post<void>('/loadbalancer/reset').then(() => undefined),
+
+    resetScenario: () =>
+      http.post<void>('/loadbalancer/reset-scenario').then(() => undefined),
+
+    getScenario: () =>
+      http.get<WorkerScenarioStatus>('/loadbalancer/scenario').then((r) => r.data),
+
+    updateScenario: (settings: WorkerScenarioSettings) =>
+      http.put<WorkerScenarioStatus>('/loadbalancer/scenario', settings).then((r) => r.data),
 
     healthCheck: () =>
       http.post<void>('/loadbalancer/health-check').then(() => undefined),

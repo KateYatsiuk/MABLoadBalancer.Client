@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/apiClient';
-import { WorkerMode } from '../types/models';
+import { WorkerMode, type WorkerScenarioSettings } from '../types/models';
 
 export const QK = {
   comparison: ['comparison'] as const,
@@ -97,6 +97,31 @@ export function useResetStats() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: api.loadbalancer.reset,
+    onSuccess: () => qc.invalidateQueries(),
+  });
+}
+
+
+export function useWorkerScenario() {
+  return useQuery({
+    queryKey: ['worker-scenario'],
+    queryFn: api.loadbalancer.getScenario,
+    refetchInterval: 2_000,
+  });
+}
+
+export function useUpdateWorkerScenario() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (settings: WorkerScenarioSettings) => api.loadbalancer.updateScenario(settings),
+    onSuccess: (status) => qc.setQueryData(['worker-scenario'], status),
+  });
+}
+
+export function useResetScenario() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.loadbalancer.resetScenario,
     onSuccess: () => qc.invalidateQueries(),
   });
 }
