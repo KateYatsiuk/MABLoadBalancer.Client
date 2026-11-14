@@ -29,8 +29,7 @@ export function AlgorithmComparisonTable({ data }: Props) {
               {[
                 'Алгоритм',
                 'Всього запитів',
-                'Успішних',
-                'Невдалих',
+                'Успішні / невдалі',
                 'Успішність',
                 'Якість',
                 'Сер. затримка',
@@ -74,9 +73,9 @@ export function AlgorithmComparisonTable({ data }: Props) {
                   {/* Requests */}
                   <td className="px-4 py-3 text-gray-700 font-mono">{s.totalRequests}</td>
 
-                  <td className="px-4 py-3 text-green-600 font-mono">{s.successfulRequests}</td>
-
-                  <td className="px-4 py-3 font-mono">
+                  <td className="px-4 py-3 font-mono whitespace-nowrap">
+                    <span className="text-green-600">{s.successfulRequests}</span>
+                    <span className="mx-1 text-gray-300">/</span>
                     <span className={s.failedRequests > 0 ? 'text-red-500' : 'text-gray-400'}>
                       {s.failedRequests}
                     </span>

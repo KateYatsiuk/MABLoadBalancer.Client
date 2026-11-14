@@ -9,6 +9,8 @@ import {
   WorkerMode,
   type WorkerScenarioSettings,
   type WorkerScenarioStatus,
+  type ExperimentRequest,
+  type ExperimentReport,
 } from '../types/models';
 
 const BASE_URL = 'http://localhost:5050/api';
@@ -50,6 +52,11 @@ export const api = {
         .post<ComparisonStats>('/loadbalancer/compare', null, {
           params: { requestsPerStrategy, concurrency, mode },
         })
+        .then((r) => r.data),
+
+    runExperiment: (request: ExperimentRequest) =>
+      http
+        .post<ExperimentReport>('/loadbalancer/experiment', request, { timeout: 15 * 60_000 })
         .then((r) => r.data),
 
     getStrategies: () =>

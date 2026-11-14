@@ -123,3 +123,46 @@ export interface WorkerScenarioStatus {
   riskyRequestCount: number;
   phase: string;
 }
+
+export interface ExperimentRequest {
+  repetitions: number;
+  requestsPerStrategy: number;
+  concurrency: number;
+  mode: WorkerMode;
+}
+
+export interface ExperimentMetricSummary {
+  mean: number;
+  standardDeviation: number;
+  confidenceInterval95: number;
+}
+
+export interface ExperimentStrategySummary {
+  strategy: string;
+  samples: number;
+  averageLatency: ExperimentMetricSummary;
+  successRate: ExperimentMetricSummary;
+  qualityScore: ExperimentMetricSummary;
+}
+
+export interface ExperimentSample {
+  repetition: number;
+  strategy: string;
+  mode: WorkerMode;
+  requests: number;
+  averageLatency: number;
+  successRate: number;
+  qualityScore: number;
+  successfulRequests: number;
+  failedRequests: number;
+}
+
+export interface ExperimentReport {
+  id: string;
+  startedAt: string;
+  completedAt: string;
+  configuration: ExperimentRequest;
+  samples: ExperimentSample[];
+  summary: ExperimentStrategySummary[];
+  bestStrategy: string;
+}
